@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Signal — Form Validator &amp; AI Summarizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="brand__dot"></span>
+        <span class="brand__name">Signal</span>
+      </div>
+      <p class="brand__tag">form validation · AI summarization</p>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- ============ PANEL 1: VALIDATOR ============ -->
+    <section class="panel" aria-labelledby="validatorTitle">
+      <div class="panel__head">
+        <p class="panel__eyebrow">01 — Input Validation</p>
+        <h2 id="validatorTitle" class="panel__title">Create account</h2>
+        <p class="panel__sub">Every field checks itself as you type, using regex against real constraints — nothing here waits for a submit click.</p>
+      </div>
+
+      <form id="signupForm" novalidate>
+
+        <div class="field" data-field="username">
+          <div class="field__label-row">
+            <label for="username">Username</label>
+            <span class="field__status" id="status-username" aria-hidden="true"></span>
+          </div>
+          <input type="text" id="username" name="username" autocomplete="off" placeholder="e.g. meera_dev" />
+          <p class="field__hint" id="hint-username">3–20 characters: letters, numbers, underscores only.</p>
+        </div>
+
+        <div class="field" data-field="email">
+          <div class="field__label-row">
+            <label for="email">Email</label>
+            <span class="field__status" id="status-email" aria-hidden="true"></span>
+          </div>
+          <input type="text" id="email" name="email" autocomplete="off" placeholder="you@example.com" />
+          <p class="field__hint" id="hint-email">A valid email address.</p>
+        </div>
+
+        <div class="field" data-field="password">
+          <div class="field__label-row">
+            <label for="password">Password</label>
+            <span class="field__status" id="status-password" aria-hidden="true"></span>
+          </div>
+          <input type="password" id="password" name="password" autocomplete="off" placeholder="At least 8 characters" />
+          <div class="strength" aria-hidden="true">
+            <span class="strength__bar" id="strengthBar"></span>
+          </div>
+          <p class="field__hint" id="hint-password">8+ characters, one uppercase, one number, one symbol.</p>
+        </div>
+
+        <div class="field" data-field="confirm">
+          <div class="field__label-row">
+            <label for="confirm">Confirm password</label>
+            <span class="field__status" id="status-confirm" aria-hidden="true"></span>
+          </div>
+          <input type="password" id="confirm" name="confirm" autocomplete="off" placeholder="Re-enter password" />
+          <p class="field__hint" id="hint-confirm">Must match the password above.</p>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-primary" disabled>Create account</button>
+        <p class="form-note" id="formNote">Client-side checks only — a real backend must re-validate everything here before trusting it.</p>
+      </form>
+    </section>
+
+    <!-- ============ PANEL 2: SUMMARIZER ============ -->
+    <section class="panel" aria-labelledby="summarizerTitle">
+      <div class="panel__head">
+        <p class="panel__eyebrow">02 — AI Summarization</p>
+        <h2 id="summarizerTitle" class="panel__title">Summarize text</h2>
+        <p class="panel__sub">Paste notes or an article. Runs in offline demo mode by default, or calls a real AI API if you provide your own key.</p>
+      </div>
+
+      <div class="settings">
+        <button type="button" id="settingsToggle" class="settings__toggle" aria-expanded="false" aria-controls="settingsPanel">
+          <span id="settingsToggleLabel">Mode: Offline demo</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="settings__panel" id="settingsPanel" hidden>
+          <div class="settings__row">
+            <label for="providerSelect">Provider</label>
+            <select id="providerSelect">
+              <option value="demo">Offline demo (no key needed)</option>
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Google Gemini</option>
+            </select>
+          </div>
+
+          <div class="settings__row" id="apiKeyRow" hidden>
+            <label for="apiKey">API key</label>
+            <input type="password" id="apiKey" placeholder="Pasted, never written to disk unless you opt in" autocomplete="off" />
+          </div>
+
+          <div class="settings__row" id="modelRow" hidden>
+            <label for="modelInput">Model</label>
+            <input type="text" id="modelInput" placeholder="e.g. gpt-4o-mini / gemini-1.5-flash" />
+          </div>
+
+          <label class="settings__checkbox" id="rememberRow" hidden>
+            <input type="checkbox" id="rememberKey" />
+            Remember this key in this browser only (localStorage)
+          </label>
+
+          <p class="settings__warning" id="settingsWarning" hidden>
+            Calling an AI API straight from the browser exposes your key to anyone who opens dev tools. Fine for a personal demo — for a real product, proxy the request through your own backend instead.
+          </p>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field__label-row">
+          <label for="sourceText">Text to summarize</label>
+          <span class="char-count" id="charCount">0 characters</span>
+        </div>
+        <textarea id="sourceText" rows="8" placeholder="Paste an article, meeting notes, or developer docs here…"></textarea>
+      </div>
+
+      <button type="button" id="summarizeBtn" class="btn-primary">
+        <span id="summarizeLabel">Summarize</span>
+        <span class="spinner" id="summarizeSpinner" hidden></span>
+      </button>
+
+      <p class="error-banner" id="summaryError" hidden></p>
+
+      <div class="result" id="summaryResult" hidden>
+        <p class="result__label">Summary</p>
+        <p class="result__text" id="summaryText"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Signal · client-side validation + async AI integration, built as a practice project</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
